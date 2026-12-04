@@ -1,3 +1,23 @@
+/* Nutri-Cart Shopping Summary (2026-12-04): a "Print shopping summary" button under the cart.
+   print-summary.js (barcodes, 72 mm layout, ZPL) is only downloaded when the button is tapped, so the main page stays small. */
+(function () {
+  "use strict";
+  var card = document.querySelector(".cartCard");
+  if (!card || document.getElementById("ncPrintBtn")) return;
+  var b = document.createElement("button");
+  b.type = "button"; b.id = "ncPrintBtn"; b.className = "alt"; b.style.minHeight = "48px";
+  b.textContent = "\uD83D\uDDA8\uFE0F Print shopping summary (not a receipt)";
+  b.onclick = function () {
+    if (window.NCPrint) return window.NCPrint.open();
+    b.disabled = true;
+    var s = document.createElement("script");
+    s.src = "print-summary.js?v=1";
+    s.onload = function () { b.disabled = false; if (window.NCPrint) window.NCPrint.open(); };
+    s.onerror = function () { b.disabled = false; s.remove(); try { toast("Couldn't load the printout. Check your connection and try again."); } catch (e) {} };
+    document.head.appendChild(s);
+  };
+  card.appendChild(b);
+})();
 /* Nutri-Cart store logo picker (BE-3, 2026-11-23).
    Progressive enhancement over the native <select id="store">: the select stays in the DOM as the
    single source of truth (all app logic, saved store, QA scripts keep working). If this file or a logo
